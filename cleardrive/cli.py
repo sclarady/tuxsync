@@ -48,14 +48,12 @@ def single_instance(paths, name="daemon.lock"):
 def cmd_setup(a, paths):
     paths.ensure()
     if a.client_secret:
-        data = json.load(open(a.client_secret))
-        if "installed" not in data:
-            sys.exit("That file is not a *Desktop app* OAuth client (it should contain an 'installed' section).")
-        fd = os.open(paths.client_secret, os.O_WRONLY | os.O_CREAT | os.O_TRUNC, 0o600)
-        with os.fdopen(fd, "w") as h:
-            json.dump(data, h)
-        paths.token.unlink(missing_ok=True)
-        print("Saved OAuth client. Next: cleardrive auth")
+        from . import client
+        try:
+            project = client.install(paths, a.client_secret)
+        except ValueError as exc:
+            sys.exit(f"{exc}\nStep-by-step help: {client.SETUP_URL}")
+        print(f"Saved your Google client{f' (project {project})' if project else ''}. Next: tuxsync auth")
     cfg = Config.load(paths)
     if a.folder: cfg.root = os.path.abspath(os.path.expanduser(a.folder))
     if a.mode: cfg.mode = a.mode

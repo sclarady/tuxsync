@@ -8,7 +8,7 @@ import threading
 import time
 import webbrowser
 
-from . import __version__, about, account, approvals, autostart, theme, updates
+from . import __version__, about, account, approvals, autostart, client, theme, updates
 from .config import Config, MIN_MINUTES, MAX_MINUTES, minutes_to_seconds, seconds_to_minutes
 from .locations import add_location
 from .drive import GoogleDrive
@@ -265,6 +265,26 @@ def review_deletions(W, parent, paths, on_change=None):
     return dlg
 
 
+def choose_client_file(W, parent, paths):
+    """Ask for a Google client file and save it as the user's own client. Returns the project ID, or None."""
+    start = str(Path.home() / "Downloads") if (Path.home() / "Downloads").is_dir() else str(Path.home())
+    path, _ = W.QFileDialog.getOpenFileName(parent, "Choose your Google client file", start,
+                                            "Google client file (*.json);;All files (*)")
+    if not path:
+        return None
+    try:
+        return client.install(paths, path)
+    except ValueError as exc:
+        W.QMessageBox.warning(parent, "Google client file", f"{exc}\n\nStep-by-step help: {client.SETUP_URL}")
+        return None
+
+
+def client_help_label(W):
+    label = W.QLabel(f'<a href="{client.SETUP_URL}">How to get your free Google client (about 10 minutes)</a>')
+    label.setOpenExternalLinks(True)
+    return label
+
+
 def first_run_wizard(W, QtCore, paths, cfg, sign_in_async):
     """Welcome window: pick the sync folder, click 'Sign in with Google'. Returns True once signed in."""
     from .qt import QtGui
@@ -283,10 +303,18 @@ def first_run_wizard(W, QtCore, paths, cfg, sign_in_async):
     top.addWidget(logo); top.addWidget(title, 1)
     lay.addLayout(top)
     lay.addWidget(W.QLabel("TuxSync keeps a folder on this computer in step with your Google Drive.\n\n"
-                           "1. Choose the folder to sync.\n"
-                           "2. Click \"Sign in with Google\". Your browser opens Google's own sign-in page;\n"
+                           "1. Set up your Google client: a free key from your own Google account, made once.\n"
+                           "2. Choose the folder to sync.\n"
+                           "3. Click \"Sign in with Google\". Your browser opens Google's own sign-in page;\n"
                            "    TuxSync never sees your password.\n\n"
                            "TuxSync starts in a safe download-only mode. You can change that later."))
+    crow = W.QHBoxLayout()
+    client_state = W.QLabel(); client_state.setWordWrap(True)
+    client_button = make_button(W, "Choose client file…", "folder")
+    crow.addWidget(client_state, 1); crow.addWidget(client_button)
+    lay.addLayout(crow)
+    lay.addWidget(client_help_label(W))
+    lay.addWidget(W.QLabel("Step 2: the folder to sync."))
     row = W.QHBoxLayout()
     folder = W.QLineEdit(str(Path(cfg.root).expanduser()))
     browse = make_button(W, "Choose…", "folder")
@@ -303,6 +331,26 @@ def first_run_wizard(W, QtCore, paths, cfg, sign_in_async):
     go.setMinimumHeight(38)
     lay.addWidget(go)
     lay.addWidget(links_label(W))
+
+    def show_client():
+        d = client.describe(paths)
+        if d["kind"] == "own":
+            client_state.setText("✓ " + client.summary(paths))
+            client_button.setText("Use a different client file…")
+        elif d["kind"] == "builtin":
+            client_state.setText("✓ " + client.summary(paths) + " You can also use your own.")
+            client_button.setText("Use my own client file…")
+        else:
+            client_state.setText("Step 1: choose the client file you downloaded from Google Cloud.")
+            client_button.setText("Choose client file…")
+        go.setEnabled(d["kind"] is not None)
+
+    def pick_client():
+        if choose_client_file(W, dlg, paths) is not None:
+            status.setText("")
+        show_client()
+    client_button.clicked.connect(pick_client)
+    show_client()
 
     def pick():
         d = W.QFileDialog.getExistingDirectory(dlg, "Folder to sync", folder.text())
@@ -321,14 +369,15 @@ def first_run_wizard(W, QtCore, paths, cfg, sign_in_async):
         except (OSError, ValueError) as exc:
             status.setText(f"Could not save the folder choice: {exc}")
             return
-        go.setEnabled(False); browse.setEnabled(False); folder.setEnabled(False)
+        go.setEnabled(False); browse.setEnabled(False); folder.setEnabled(False); client_button.setEnabled(False)
         status.setText("Finish signing in in your browser, then come back here…")
 
         def done(error):
             if error is not None:
                 status.setText("Nothing was changed." if isinstance(error, SignInCancelled)
                                else f"Sign-in did not complete: {error}")
-                go.setEnabled(True); browse.setEnabled(True); folder.setEnabled(True)
+                browse.setEnabled(True); folder.setEnabled(True); client_button.setEnabled(True)
+                show_client()
                 return
             if auto.isChecked():
                 try:
@@ -481,10 +530,6 @@ def run_tray(paths, minimized=False):
 
     if not GoogleDrive(paths).signed_in() and account.read(paths) is None:
         # first run only; someone who signed out deliberately gets the status card and a Sign in button instead
-        if GoogleDrive(paths).client_file() is None:
-            W.QMessageBox.critical(None, "TuxSync", "This build of TuxSync has no Google client ID, so sign-in is "
-                                   "not possible. See the README (\"Building a release\").")
-            return 1
         if not first_run_wizard(W, QtCore, paths, cfg, sign_in_async):
             return 0                                  # user closed the welcome window
     if not control.ensure_daemon(paths):
@@ -611,11 +656,14 @@ def run_tray(paths, minimized=False):
     acct_body.addWidget(who_label)
     acct_hint = hint(W, "Signing out or switching accounts never deletes anything on this computer or in Drive.")
     acct_body.addWidget(acct_hint)
+    client_line = hint(W, ""); client_line.setOpenExternalLinks(True)
+    acct_body.addWidget(client_line)
     arow = W.QHBoxLayout(); arow.setSpacing(8)
     signin_button = make_button(W, "Sign in with Google…", "globe", "primary")
     switch_button = make_button(W, "Switch Google account…", "switch")
     signout_button = make_button(W, "Sign out", "signout")
-    for b in (signin_button, switch_button, signout_button):
+    client_btn = make_button(W, "Google client…", "folder")
+    for b in (signin_button, switch_button, signout_button, client_btn):
         arow.addWidget(b)
     arow.addStretch(1)
     acct_body.addLayout(arow)
@@ -628,6 +676,28 @@ def run_tray(paths, minimized=False):
                 return
             W.QMessageBox.warning(window, "Sign in", f"Sign-in did not complete: {error}")
         sign_in_async(done, announce_same=False)
+
+    def change_client():
+        own = client.describe(paths)["kind"] == "own"
+        box = W.QMessageBox(window)
+        box.setWindowTitle("Google client")
+        box.setText(client.summary(paths) + "\n\nYou can load a different client file from your own Google Cloud "
+                    "project. After changing it, sign in again so TuxSync uses it.")
+        load = box.addButton("Choose client file…", W.QMessageBox.ButtonRole.AcceptRole)
+        drop = box.addButton("Stop using my own client", W.QMessageBox.ButtonRole.DestructiveRole) if own else None
+        box.addButton(W.QMessageBox.StandardButton.Cancel)
+        box.exec()
+        changed = False
+        if box.clickedButton() is load:
+            changed = choose_client_file(W, window, paths) is not None
+        elif drop is not None and box.clickedButton() is drop:
+            changed = client.remove(paths)
+        refresh_all()
+        if changed and client.describe(paths)["kind"] is not None:
+            ask = W.QMessageBox.question(window, "Google client", "Sign in again now with this client?")
+            if ask == W.QMessageBox.StandardButton.Yes:
+                sign_in_again()
+    client_btn.clicked.connect(change_client)
 
     def switch_account():
         ok = W.QMessageBox.question(
@@ -943,6 +1013,9 @@ def run_tray(paths, minimized=False):
             who_label.setText("Signed out" + (f" (last account: {account.label(who)})" if who else ""))
         signin_button.setVisible(not signed_in or bool(status.get("auth_failed")))
         signin_button.setText("Sign in with Google…" if not signed_in else "Sign in again…")
+        client_line.setText(client.summary(paths) + ("" if client.describe(paths)["kind"] else
+                            f' <a href="{client.SETUP_URL}">How to get one</a>'))
+        signin_button.setEnabled(client.describe(paths)["kind"] is not None or signed_in)
         switch_button.setVisible(signed_in)
         signout_button.setVisible(signed_in)
 

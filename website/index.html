@@ -12,15 +12,15 @@
 <!-- The support address is wrapped in email_off tags so Cloudflare does not scramble it for crawlers. -->
 <header class="site"><div class="wrap">
 <a class="brand" href="index.html">TuxSync</a>
-<nav><a href="index.html#features">Features</a><a href="index.html#signin">Sign-in</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="TuxSync-User-Guide.pdf">User guide</a></nav>
+<nav><a href="index.html#features">Features</a><a href="google-client.html">Google client</a><a href="privacy.html">Privacy</a><a href="terms.html">Terms</a><a href="TuxSync-User-Guide.pdf">User guide</a></nav>
 </div></header>
 
 <main class="wrap">
 <section class="hero" id="download">
 <h1>Your Google Drive, in a folder on Linux.</h1>
 <p class="lead">TuxSync keeps a folder on your computer in step with your Google Drive. Download it, sign in with your Google account, and start using it.</p>
-<p><a class="btn" href="tuxsync_3.10.11_all.deb" download>Download TuxSync 3.10.11 (.deb)</a><a class="btn alt" href="TuxSync-User-Guide.pdf">Read the user guide (PDF)</a></p>
-<p class="note"><strong>Testing stage:</strong> Google is still reviewing TuxSync, so for now only invited testers can sign in. To join the test, email the address at the bottom of this page.</p>
+<p><a class="btn" href="tuxsync_3.11.0_all.deb" download>Download TuxSync 3.11.0 (.deb)</a><a class="btn alt" href="TuxSync-User-Guide.pdf">Read the user guide (PDF)</a></p>
+<p class="note"><strong>Before you sign in:</strong> TuxSync uses a free Google client that you make in your own Google account, once. It takes about 10 minutes. <a href="google-client.html">Follow the step-by-step guide</a>.</p>
 <p style="color:var(--muted)">Works with Kubuntu, Ubuntu, Linux Mint, Debian and KDE neon. Once downloaded, one command installs it, run in the folder where you saved the file: <code>sudo apt install ./tuxsync_*_all.deb</code></p>
 <p style="color:var(--muted);font-size:26px;line-height:1.35;font-weight:800;text-wrap:balance">Free to use. If it helps you, you can <a href="https://ko-fi.com/sclarady">buy me a coffee</a>.</p>
 <p style="color:var(--muted)">Installing TuxSync also adds its update source, so new versions arrive with your system's normal updates (Discover, Update Manager or Software). TuxSync also tells you when a new version is out.</p>
@@ -39,7 +39,7 @@
 </div>
 
 <h2 id="signin">Signing in</h2>
-<p>TuxSync opens Google's own sign-in page in your web browser. You sign in there, with your usual two-step verification. TuxSync never sees your password. It only receives a token that stays on your computer, and you can sign out or revoke access at any time.</p>
+<p>First, <a href="google-client.html">set up your Google client</a> and choose its file in TuxSync. Then TuxSync opens Google's own sign-in page in your web browser. You sign in there, with your usual two-step verification. TuxSync never sees your password. It only receives a token that stays on your computer, and you can sign out or revoke access at any time.</p>
 <img class="shot" src="img/welcome.png" alt="The TuxSync welcome window with a Sign in with Google button" style="width:100%;max-width:520px">
 
 <h2>Privacy in one paragraph</h2>
@@ -51,6 +51,7 @@
 <tr><td>A Linux desktop</td><td>Debian, Ubuntu, Linux Mint, Kubuntu or KDE neon. Python 3.10 or newer, installed by the package.</td></tr>
 <tr><td>A Google account</td><td>A personal Google account with Google Drive.</td></tr>
 <tr><td>A web browser</td><td>Used once, to sign in.</td></tr>
+<tr><td>A Google client</td><td>Free, made once in your own Google account. <a href="google-client.html">How to make one</a>.</td></tr>
 </table>
 <p>TuxSync does not sync Shared drives, and Google Docs, Sheets and Slides appear as small link files that open in your browser.</p>
 </main>

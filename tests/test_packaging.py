@@ -193,14 +193,18 @@ class DebPackage(unittest.TestCase):
         r = subprocess.run([sys.executable, str(x / "usr/bin/tuxsync"), "status"], env=env, capture_output=True, text=True, timeout=60)
         self.assertEqual(r.returncode, 0, r.stderr); self.assertIn("not running", r.stdout)
 
-    def test_release_build_refuses_without_client_id(self):
+    def test_release_build_works_without_a_client_and_bundles_none(self):
+        if (ROOT / "cleardrive" / "client_secret.json").exists():
+            self.skipTest("this tree has a client_secret.json")
+        if not (ROOT / "packaging" / "tuxsync-archive-keyring.gpg").exists():
+            self.skipTest("no update-source key in this source tree")
         with tempfile.TemporaryDirectory() as out:
             r = subprocess.run(["bash", str(ROOT / "packaging" / "build-deb.sh")], env=dict(os.environ, TUXSYNC_DEB_OUT=out),
                                capture_output=True, text=True, timeout=120)
-            if (ROOT / "cleardrive" / "client_secret.json").exists():
-                self.skipTest("this tree has a client_secret.json")
-            self.assertNotEqual(r.returncode, 0); self.assertIn("client_secret.json", r.stdout)
-            self.assertEqual(list(Path(out).iterdir()), [])
+            self.assertEqual(r.returncode, 0, r.stdout + r.stderr); self.assertIn("users load their own", r.stdout)
+            listing = subprocess.run(["dpkg-deb", "-c", str(Path(out) / f"tuxsync_{__version__}_all.deb")],
+                                     capture_output=True, text=True).stdout
+            self.assertNotIn("cleardrive/client_secret.json", listing)
 
     def test_bundled_client_is_validated_and_included(self):
         with tempfile.TemporaryDirectory() as tree:

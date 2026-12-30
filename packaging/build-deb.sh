@@ -1,7 +1,8 @@
 #!/bin/bash
 # Builds tuxsync_<version>_all.deb from this source tree. Needs dpkg-deb; no root required.
-#   bash packaging/build-deb.sh                    release build: needs cleardrive/client_secret.json
-#   bash packaging/build-deb.sh --allow-no-client  test build without a bundled Google client ID
+#   bash packaging/build-deb.sh                    release build (needs the update-source key; no Google client:
+#                                                  each user loads their own, see website/google-client.html)
+#   bash packaging/build-deb.sh --allow-no-client  test build without the update-source key
 # Output: dist/tuxsync_<version>_all.deb   (override with TUXSYNC_DEB_OUT; maintainer with TUXSYNC_MAINTAINER)
 set -euo pipefail
 HERE="$(cd "$(dirname "$0")" && pwd)"
@@ -22,13 +23,8 @@ d = json.load(open(sys.argv[1])).get("installed") or {}
 assert d.get("client_id", "").endswith(".apps.googleusercontent.com") and not d["client_id"].startswith("REPLACE")
 assert d.get("client_secret") and not d["client_secret"].startswith("REPLACE")
 PY
-elif [ $ALLOW_NO_CLIENT = 0 ]; then
-  echo "cleardrive/client_secret.json is missing, so users could not sign in."
-  echo "Create a Desktop-app OAuth client (README: \"Building a release\") and save it there,"
-  echo "or build a test package with: bash packaging/build-deb.sh --allow-no-client"
-  exit 1
 else
-  echo "WARNING: building WITHOUT a bundled Google client ID (users must run: tuxsync setup --client-secret FILE)"
+  echo "Building without a bundled Google client: users load their own (website/google-client.html)."
 fi
 
 # The update source: the public key that signs https://tuxsync.com/apt (made by tools/updates/setup-signing-key.sh)

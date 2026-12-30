@@ -6,7 +6,7 @@ This is a ground-up rewrite of ClearDrive 2.x. Website and download: https://tux
 ## Status
 TuxSync is ready to use, and its developer uses it every day with a real Google Drive. The developer has also completed a full-scope test for Google's app review.
 
-**Google's review is still in progress.** Until it finishes, Google limits an unreviewed app to 100 users in total, and only invited testers can sign in. To join, email tuxsync@outlook.com with the Google account you will use. Google may show a warning that the app has not been verified.
+**Bring your own Google client.** TuxSync signs in with a free Google client that each person makes once in their own Google account, about 10 minutes: see the [step-by-step guide](https://tuxsync.com/google-client.html). A client in your own account is personal use, so it needs no Google review and costs nothing. Google may show a warning that the app has not been verified; that is expected for your own project.
 
 A new installation starts carefully: download-only mode, with every deletion held for your approval. Switch to two-way sync once the first download looks right. Like any sync program, TuxSync does not replace a separate backup of files you cannot lose.
 
@@ -27,9 +27,9 @@ tuxsync tray                                    # or open TuxSync from the appli
 ```
 The welcome window offers **Start TuxSync when I log in** (on by default). It can be changed later in the control window or with `tuxsync autostart on|off|status`. At login TuxSync starts minimized in the tray. A systemd user unit (`tuxsync.service`) is also installed but not enabled; you only need it for headless use. Remove with `sudo apt remove tuxsync`; your settings, sign-in and recovery folder are kept.
 
-**Building the package** (developer, once per release; needs `dpkg-deb`, no root): put the OAuth client file in `cleardrive/client_secret.json`, then `bash packaging/build-deb.sh` creates `dist/tuxsync_<version>_all.deb`. Without a client file the build refuses; `--allow-no-client` makes a test package whose users must run `tuxsync setup --client-secret FILE`. The build also needs the update-source key, `packaging/tuxsync-archive-keyring.gpg`, which is in this repository. The package includes the GPL-3 licence.
+**Building the package** (developer, once per release; needs `dpkg-deb`, no root): `bash packaging/build-deb.sh` creates `dist/tuxsync_<version>_all.deb`. Release packages carry no Google client: each user loads their own in the welcome window. A client file saved at `cleardrive/client_secret.json` before building is bundled, for private builds. The build also needs the update-source key, `packaging/tuxsync-archive-keyring.gpg`, which is in this repository. The package includes the GPL-3 licence.
 
-**Per-user install from source (other distributions):** `bash install.sh` needs `python3-venv`; add `--no-gui` to skip the tray. It also installs the menu entry and icon, and `uninstall.sh` removes them. The source does not contain the Google client file that the `.deb` includes, so first make your own (steps 1 to 3 of "Building a release"), then:
+**Per-user install from source (other distributions):** `bash install.sh` needs `python3-venv`; add `--no-gui` to skip the tray. It also installs the menu entry and icon, and `uninstall.sh` removes them. First make your own Google client ([guide](https://tuxsync.com/google-client.html)), then:
 ```bash
 bash install.sh
 tuxsync setup --client-secret FILE   # not needed if the file was saved in cleardrive/ before installing
@@ -60,14 +60,10 @@ In the control window (and the tray menu), **Google account** shows who is signe
 * TuxSync records which account a folder belongs to (`account.json`) and refuses to sync it with a different one ("Different Google account" in the status card) instead of mixing files. Upgrading from 3.6.x records the account you are signed in as at the first sync.
 * From a terminal: `tuxsync account` · `tuxsync signout [--revoke]` · `tuxsync switch-account --folder PATH`.
 
-## Building a release (for the developer, once)
-TuxSync ships with its own Google OAuth client so users never touch Google Cloud:
-1. https://console.cloud.google.com → create a project → enable the **Google Drive API**.
-2. **OAuth consent screen**: External; fill in app name, support email, privacy-policy and home-page links. Publish the app (status "In production") or tokens expire after 7 days.
-3. **Credentials → OAuth client ID → Desktop app**. Download the JSON and save it as `cleardrive/client_secret.json` (see `client_secret.example.json`) **before** running `install.sh` or building a package. For a desktop app this "secret" is not confidential.
-4. Until the app passes Google's verification (the full `drive` scope is a *restricted* scope), users see an "unverified app" warning and Google limits the app to [100 users in total](https://support.google.com/cloud/answer/15549945). Verification is needed before a public release; personal use and testing are exempt.
+## The Google client
+Google requires a paid, yearly outside security assessment (ADA-CASA) for any app that offers one shared client with the restricted full-`drive` scope, including desktop apps with no server. TuxSync is free and made by one person, so release packages ship **without** a client: each user makes a Desktop-app client in their own Google Cloud project, which is personal use and needs no review. The steps are on https://tuxsync.com/google-client.html and in section 4 of the user guide.
 
-Power users can override the bundled client with `tuxsync setup --client-secret FILE`. The Drive API quota is per Cloud project, so it is shared by everyone using the bundled client.
+A private build may still bundle a client: save a Desktop-app client file as `cleardrive/client_secret.json` (see `client_secret.example.json`) before building or running `install.sh`. A user's own client (`~/.config/cleardrive/client_secret.json`) always takes priority. An unverified client works for up to 100 users and shows Google's "unverified app" warning; publish it ("In production") so sign-ins do not expire after 7 days.
 
 ## Updates (for the developer)
 

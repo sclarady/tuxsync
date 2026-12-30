@@ -336,6 +336,8 @@ steps([
     f"{b('Install.')} In a terminal, go to the folder that holds the package and run {c('sudo apt install ./tuxsync_VERSION_all.deb')}. "
     f"{b('apt')} also installs everything TuxSync needs, including the Qt library for its window.",
     f"{b('Open TuxSync')} from your application menu, or run {c('tuxsync')}. The Welcome window appears the first time.",
+    f"{b('Set up your Google client.')} Make a free client in your own Google account (about 10 minutes, once; section 4 and "
+    "<b>tuxsync.com/google-client.html</b>), then click {ui('Choose client file…')} and pick the file you downloaded.",
     f"{b('Choose a folder')} to sync, then click {ui('Sign in with Google')}. Your web browser opens Google's own sign-in page. "
     "Sign in as you normally do, including 2-step verification, and allow access.",
     f"{b('Wait for the first download.')} The status card in the TuxSync window turns blue while it works and green with {ui('Up to date')} when it is finished. "
@@ -355,6 +357,7 @@ table([
     ["Python 3.10 or newer", "Already present on current Debian-based systems."],
     ["A Google account", "Any personal Google account with Google Drive."],
     ["A web browser", "Used once to sign in. TuxSync never sees your password."],
+    ["A Google client", "Free, made once in your own Google account. Section 4 shows how."],
     ["A system tray", "KDE Plasma and most desktops have one. Some desktops (for example plain GNOME) need a tray extension to show the icon."],
     ["The window toolkit", "TuxSync's window uses <b>Qt</b>, through PyQt6 or PySide6. The .deb package installs PyQt6 for you with apt."],
 ], [0.26, 0.74])
@@ -406,20 +409,39 @@ P(f"Run {c('sudo apt remove tuxsync')}. This also removes TuxSync's update sourc
 
 # ================================================================== 4 first run
 H1("4. First run and signing in", "firstrun")
-P("The first time TuxSync starts it shows the Welcome window.")
+P("The first time TuxSync starts it shows the Welcome window. Before you can sign in, TuxSync needs a Google client.")
+H2("Setting up your Google client", "client")
+P("TuxSync signs in to Google Drive with a free <b>client</b> that you make in your own Google account. Google requires every app that "
+  "offers one shared client with full Drive access to pass a paid yearly security assessment, which a free one-person project cannot afford. "
+  "A client in your own account is for your personal use, so it needs no review and costs nothing. You make it once, in about ten minutes. "
+  "The website has the same steps with links: <b>tuxsync.com/google-client.html</b>.")
+steps([
+    f"Go to <b>console.cloud.google.com</b> and sign in with the Google account you will sync. Accept the terms if asked. No payment details are needed.",
+    f"Click the project picker at the top left, then {ui('New project')}. Name it <b>My TuxSync</b>, click {ui('Create')}, and select it in the picker.",
+    f"Search for <b>Google Drive API</b> in the top bar, open it and click {ui('Enable')}.",
+    f"Open <b>Google Auth Platform</b> and click {ui('Get started')}. App name <b>TuxSync</b>, your Gmail address as support and contact email, "
+    f"audience <b>External</b>. Agree and click {ui('Create')}.",
+    f"Under {ui('Audience')}, click {ui('Publish app')} and confirm. This keeps you signed in; without it Google signs you out every seven days. "
+    "Nothing becomes public, and you do not need to send it for verification.",
+    f"Under {ui('Clients')}, click {ui('Create client')}, choose <b>Desktop app</b>, name it <b>TuxSync</b>, click {ui('Create')}, then {ui('Download JSON')}.",
+])
+callout("tip", "Keep the client file to yourself. It cannot open your Drive on its own, because every sign-in still needs your Google password. "
+               "Your family can load the same file and sign in with their own accounts; up to 100 people can share one client.")
+H2("Signing in", "signin")
 picture("welcome.png", 3.9, "The Welcome window. Choose where your Drive files will live, then sign in.")
 steps([
+    f"{b('Choose your client file.')} Click {ui('Choose client file…')} and pick the file you downloaded, usually in Downloads with a name "
+    "starting <font face='Mono' size='8.6'>client_secret_</font>. A tick shows when it is loaded.",
     f"{b('Choose the folder to sync.')} The box shows <font face='Mono' size='8.6'>~/Google Drive</font> by default. Click {ui('Choose…')} to pick a different folder. "
     "It can be new and empty, or an existing folder.",
     f"{b('Leave or untick Start TuxSync when I log in.')} It is on by default so TuxSync is always running. You can change it later.",
     f"{b('Click Sign in with Google.')} Your default web browser opens Google's own sign-in page.",
-    "Sign in with your Google account, complete 2-step verification if you use it, and click <b>Allow</b> to let TuxSync use your Drive.",
+    "Sign in with your Google account. Google first says <b>Google hasn't verified this app</b>; that is expected for your own project. "
+    "Click <b>Advanced</b>, then <b>Go to TuxSync (unsafe)</b>. Tick <b>See, edit, create, and delete all of your Google Drive files</b> and click <b>Continue</b>.",
     "The browser shows a message that the authentication has completed. You can close that tab. The Welcome window closes by itself and syncing begins.",
 ])
 callout("safe", "TuxSync never sees your Google password. It receives a token that you can revoke at any time, and it stores that token in "
                 "<font face='Mono' size='8.6'>~/.config/cleardrive/token.json</font> where only your user can read it.")
-callout("note", "While TuxSync is a preview, Google may show a screen saying the app has not been verified. This is expected for apps that have not "
-                "yet been through Google's review. If you trust the copy you installed, choose the option to continue.")
 H2("What happens on the first sync", "firstsync")
 bullets([
     "TuxSync starts in <b>download</b> mode with deletion handling switched off, so the first sync only brings your Drive files to your computer.",
@@ -430,7 +452,7 @@ bullets([
 H2("If the sign-in does not finish", "signinfail")
 bullets([
     "Closing the browser tab or choosing <b>Cancel</b> on Google's page changes nothing. Click <b>Sign in with Google</b> again when you are ready.",
-    f"If TuxSync says no Google client was found, your copy was built without one. See section 18 for {c('tuxsync setup --client-secret FILE')}.",
+    f"If {ui('Sign in with Google')} is greyed out, no Google client is loaded yet. Follow the steps above, or run {c('tuxsync setup --client-secret FILE')}.",
 ])
 
 # ================================================================== 5 tour
@@ -481,8 +503,8 @@ table([
     ["<b>Please sign in again</b>", "Google needs you to sign in again, for example after a password change. Click <b>Sign in with Google…</b>. Syncing resumes straight away."],
     ["<b>Drive access not given</b>", "You signed in, but the box that gives TuxSync access to your Drive was left unticked on Google's page. "
                                       "Click <b>Sign in with Google…</b> and tick it before you click Continue."],
-    ["<b>Google Drive access is turned off</b>", "Google refuses Drive requests from this copy of TuxSync's Google project. Your files are safe. "
-                                                 "Report it to the developer (section 21). If you use your own Google client, enable the Google Drive API in its project."],
+    ["<b>Google Drive access is turned off</b>", "The Google Drive API is off in your client's Google project. Your files are safe. "
+                                                 "Enable the Google Drive API in that project (section 4)."],
     ["<b>Different Google account</b>", "The folder belongs to another Google account than the one now signed in. TuxSync refuses to mix them. "
                                         "Use <b>Switch Google account…</b> (section 13)."],
     ["<b>Needs attention</b>", "An error stopped the sync. The line under the message says what. Open the log (section 16) for details."],
@@ -876,10 +898,11 @@ table([
     [c("check_updates"), "true", "Check tuxsync.com once a day and say when a newer version is out."],
 ], [0.28, 0.17, 0.55])
 callout("tip", "To try TuxSync on a small part of your Drive first, create a folder in Drive, copy its ID from the address bar, and set <font face='Mono' size='8.6'>remote_root</font> to that ID.")
-H2("Using your own Google client (advanced)", "ownclient")
-P("TuxSync normally signs in with the Google client that came with it. If your copy was built without one, or you prefer your own Google Cloud project, "
-  "create a <b>Desktop app</b> OAuth client for the Google Drive API in the Google Cloud console, download its JSON file, and run:")
-code("tuxsync setup --client-secret /path/to/client_secret.json")
+H2("Changing your Google client", "ownclient")
+P(f"The {ui('Google account')} card shows which client TuxSync signs in with. To load a different client file, or to stop using yours, click "
+  f"{ui('Google client…')}, then sign in again. From a terminal:")
+code("tuxsync setup --client-secret ~/Downloads/client_secret_*.json")
+P("Your sign-in keeps working with the client it was made with until you sign in again.")
 
 # ================================================================== 18 troubleshooting
 H1("19. Troubleshooting and questions", "troubleshooting")
@@ -919,17 +942,18 @@ qa("I renamed or moved a file or folder in my sync folder, and Google Drive now 
     "In download-only mode TuxSync never changes Drive, so a rename is not sent there."])
 qa("There is no tray icon.", [
     "Make sure your panel has a system tray. On GNOME you need a tray extension. You can still open the window with <font face='Mono' size='8.6'>tuxsync</font> and use it normally."])
-qa("The sign-in page says the app has not been verified.", [
-    "This is expected while TuxSync has not been through Google's review. Choose the option to continue only if you installed TuxSync yourself from a source you trust."])
-qa("Google says access is blocked, or that TuxSync has not completed verification.", [
-    "While Google is still reviewing TuxSync, only invited testers can sign in. Email the address on tuxsync.com to be added, using the Google account you sign in with."])
+qa("The sign-in page says Google hasn't verified this app.", [
+    "That is expected: the client is in your own Google project, which Google has not reviewed. Click <b>Advanced</b>, then <b>Go to TuxSync (unsafe)</b>."])
+qa("Google says access is blocked, or that the app is blocked.", [
+    "Your Google project is probably still in Testing. In Google Auth Platform, open <b>Audience</b> and click <b>Publish app</b>, "
+    "or add your Gmail address under <b>Test users</b>. Then sign in again."])
 qa("The sign-in finished in the browser, but TuxSync says Drive access was not given.", [
     "Google's page has a box for access to your Google Drive. If it is left unticked, TuxSync is signed in but cannot see your files. "
     "Click <b>Sign in with Google…</b> again and tick the box before you click Continue."])
 qa("TuxSync says Google Drive access is turned off.", [
-    "Google is refusing every Drive request from the Google project this copy of TuxSync signs in with, so no sign-in can fix it on your side. "
-    "Your files are safe and nothing was changed. Please report it to the developer. If you set up your own Google client (section 18), "
-    "open its project in the Google Cloud console, enable the <b>Google Drive API</b>, wait a few minutes and click <b>Sync now</b>."])
+    "The Google Drive API is switched off in the Google project your client belongs to, so Google refuses every Drive request. "
+    "Your files are safe and nothing was changed. Open the project in the Google Cloud console, enable the <b>Google Drive API</b> "
+    "(section 4), wait a few minutes and click <b>Sync now</b>."])
 qa("A new TuxSync version is out, but my updates do not offer it.", [
     "Updates can take a day to appear, because your system checks on its own schedule. To check now, run "
     "<font face='Mono' size='8.6'>sudo apt update</font>, then update as usual. If it still does not appear, make sure TuxSync's "
@@ -944,7 +968,7 @@ qa("The status says Offline — will retry.", [
 qa("The status says Please sign in again.", [
     "Google has asked for a new sign-in, which can happen after a password change or after you removed TuxSync's access. "
     "Click <b>Sign in with Google…</b>. Syncing resumes right away and nothing is lost. "
-    "While TuxSync is in Google's testing stage, Google ends each tester's sign-in after seven days, so testers see this about once a week."])
+    "If it happens every week, your Google project is still in Testing: publish it under <b>Audience</b> (section 4) and sign in once more."])
 qa("A file I added on Drive has not appeared.", [
     "Click <b>Sync now</b>. If it still does not appear, check that the mode is <b>download</b> or <b>two-way</b> (<b>backup</b> ignores Drive), "
     "that the file is in My Drive and not only under “Shared with me”, and that its name is not one of the ignored patterns in section 11."])
