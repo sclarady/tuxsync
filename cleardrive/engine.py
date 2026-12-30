@@ -901,7 +901,7 @@ class Engine:
         known = self._meta("remote_root_id")
         if known and known != self.root_id:
             if has_base:
-                raise SyncError("The Drive folder being synced changed. Run 'cleardrive reset' first "
+                raise SyncError("The Drive folder being synced changed. Run 'tuxsync reset' first "
                                 "(local files are not touched).")
             self.db.execute("delete from remote")
             self._set_meta("page_token", "")
@@ -910,7 +910,7 @@ class Engine:
         if not marker.exists():
             if has_base:
                 raise SyncError("Sync folder marker missing (%s). Is the disk mounted? Refusing to sync; "
-                                "if you moved the folder on purpose run 'cleardrive reset'." % self.root)
+                                "if you moved the folder on purpose run 'tuxsync reset'." % self.root)
             if not self.dry:
                 marker.write_text(uuid.uuid4().hex)
         self.db.commit()

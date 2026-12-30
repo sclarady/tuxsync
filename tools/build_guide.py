@@ -888,7 +888,8 @@ table([
     [c("interval"), "60", "Seconds between checks of Google Drive. The window uses minutes (1 to 60). The file accepts 10 to 86400."],
     [c("propagate_deletes"), "false", "Whether two-way mode passes on deletions (after the safety checks)."],
     [c("unlimited_deletes"), "false", "Turns off the batch-size check. Not recommended."],
-    [c("guard_min / guard_fraction"), "20 / 0.25", "Tuning for the batch-size check."],
+    [c("guard_min / guard_fraction"), "20 / 0.25", "Can only make the batch-size check stricter: a batch larger than 5 deletions, "
+     "<font face='Mono' size='8.6'>guard_min</font>, or that fraction of your tracked files is held. Values above 5 have no effect."],
     [c("trash_days"), "0", "Delete files in the recovery folder after this many days. 0 keeps them until you remove them."],
     [c("ignore"), "[ ]", "Extra file name patterns to leave out, for example <font face='Mono' size='8.6'>[\"*.iso\", \"cache\"]</font>."],
     [c("backup_interval"), "900", "Seconds between runs of additional backup locations."],

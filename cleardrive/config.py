@@ -67,8 +67,8 @@ class Config:
     mode: str = "download"              # two-way | backup | download
     interval: int = 60                 # seconds between remote checks
     ignore: list = field(default_factory=list)   # extra glob patterns (names)
-    guard_min: int = 20                # deletions always allowed up to this many
-    guard_fraction: float = 0.25       # ...or this fraction of tracked items
+    guard_min: int = 20                # can only LOWER the batch limit: more than min(5, guard_min, fraction) deletions are held
+    guard_fraction: float = 0.25       # fraction of tracked items allowed in one batch (never more than 5)
     propagate_deletes: bool = False
     trash_days: int = 0               # local recovery trash retention
 

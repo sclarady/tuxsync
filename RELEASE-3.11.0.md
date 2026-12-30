@@ -12,4 +12,6 @@
   - Release packages no longer bundle a Google client. Existing sign-ins keep working after the update: a saved
     sign-in carries the client it was made with.
 * New website page, https://tuxsync.com/google-client.html, with the steps. The home page, guide and README explain it.
+* Wording: two error messages now say `tuxsync reset` instead of the old `cleardrive reset`; the settings comments and
+  the guide now say correctly that `guard_min` can only lower the deletion batch limit of 5.
 * "Google Drive access is turned off" now explains how to enable the Drive API in your own project.
