@@ -149,6 +149,8 @@ class FirstRun(unittest.TestCase):
         self.assertTrue(line, r.stdout[-1500:] + r.stderr[-1500:])
         R = json.loads(line[0][7:])
         self.assertTrue(R["wizard_seen"]); self.assertTrue(R["wizard_closed"], "the welcome window must close after sign-in")
+        self.assertTrue(R["sign_in_waits_for_client"]); self.assertTrue(R["client_loaded"]); self.assertTrue(R["client_shown"])
+        self.assertTrue(R["sign_in_enabled_after_client"])
         self.assertTrue(R["main_window_built"]); self.assertTrue(R["token_saved"]); self.assertEqual(R["account_recorded"], "A")
         self.assertTrue(R["autostart_on"]); self.assertTrue(R["daemon_started"])
         self.assertNotIn("NameError", r.stderr)

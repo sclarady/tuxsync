@@ -40,7 +40,7 @@ class Explain(unittest.TestCase):
         f = drv.explain(http_error(API_OFF))
         self.assertIsInstance(f, drv.DriveSetupError)
         self.assertIn("839086895862", str(f)); self.assertIn("turned off", str(f))
-        self.assertIn("tuxsync@outlook.com", str(f)); self.assertIn("Your files are safe", str(f))
+        self.assertIn("google-client.html", str(f)); self.assertIn("Your files are safe", str(f))
 
     def test_missing_drive_permission_says_which_box_to_tick(self):
         f = drv.explain(http_error(NO_SCOPE))
@@ -98,7 +98,7 @@ class RunnerAndCard(unittest.TestCase):
         card = tray.summarize(r.status)
         self.assertEqual(card["head"], "Google Drive access is turned off")
         self.assertIn("839086895862", card["sub"]); self.assertNotIn("HttpError", card["line"])
-        self.assertTrue(card["sub"].startswith("Google refuses every request"))      # the heading is not repeated
+        self.assertTrue(card["sub"].startswith("The Google Drive API is not enabled"))      # the heading is not repeated
 
     def test_missing_permission_asks_for_a_sign_in_with_the_box_ticked(self):
         r = self.runner_with_error(http_error(NO_SCOPE))

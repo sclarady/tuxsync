@@ -95,12 +95,11 @@ ACCESS_NOT_GRANTED = ("You signed in, but TuxSync was not given access to your G
 
 
 def drive_api_off_message(project=None):
-    from .about import CONTACT_EMAIL
     where = f" (project {project})" if project else ""
-    return ("Google Drive access is turned off: Google refuses every request from the Google Cloud project this copy "
-            f"of TuxSync signs in with{where}. Your files are safe and nothing was changed. "
-            f"If you installed TuxSync from tuxsync.com, please report this to {CONTACT_EMAIL}. If you use your own "
-            "Google client, enable the Google Drive API in its Google Cloud project, wait a few minutes, and try again.")
+    return ("Google Drive access is turned off: the Google Drive API is not enabled in the Google Cloud project your "
+            f"client belongs to{where}, so Google refuses every request. Your files are safe and nothing was changed. "
+            "Open that project at console.cloud.google.com, enable the Google Drive API, wait a few minutes and "
+            "click Sync now. Help: https://tuxsync.com/google-client.html")
 
 
 def _error_text_and_reasons(exc):
@@ -193,8 +192,9 @@ class GoogleDrive:
         return self.token_path.exists()
 
     def _no_client(self):
-        return AuthRequired("This build has no Google client ID. Put your Desktop-app OAuth client file at "
-                            f"{BUNDLED_CLIENT} (before installing) or run: tuxsync setup --client-secret FILE")
+        return AuthRequired("Set up your Google client first: make a free Desktop-app client in your own Google "
+                            "Cloud project (https://tuxsync.com/google-client.html), then choose its file in the "
+                            "TuxSync window, or run: tuxsync setup --client-secret FILE")
 
     def credentials(self):
         if not self.interactive and not self.token_path.exists():

@@ -31,12 +31,23 @@ class FakeGD:
 tray.GoogleDrive = FakeGD
 app = W.QApplication([]); W.QApplication = lambda argv: app
 R = {"wizard_seen": False}
+client_src = Path(home, "Downloads", "client_secret_123-abc.apps.googleusercontent.com.json")
+client_src.parent.mkdir(parents=True)
+client_src.write_text(json.dumps({"installed": {"client_id": "123-abc.apps.googleusercontent.com", "project_id": "my-tuxsync",
+                                                "client_secret": "s", "redirect_uris": ["http://localhost"]}}))
+W.QFileDialog.getOpenFileName = staticmethod(lambda *a, **k: (str(client_src), ""))
 
 def click_sign_in():
     dlgs = [w for w in app.topLevelWidgets() if w.windowTitle() == "Welcome to TuxSync" and w.isVisible()]
     R["wizard_seen"] = bool(dlgs)
     if dlgs:
-        [b for b in dlgs[0].findChildren(W.QPushButton) if b.text().startswith("Sign in")][0].click()
+        go = [b for b in dlgs[0].findChildren(W.QPushButton) if b.text().startswith("Sign in")][0]
+        R["sign_in_waits_for_client"] = not go.isEnabled()
+        [b for b in dlgs[0].findChildren(W.QPushButton) if b.text().startswith("Choose client file")][0].click()
+        R["client_loaded"] = paths.client_secret.exists() and oct(paths.client_secret.stat().st_mode & 0o777) == "0o600"
+        R["client_shown"] = any("my-tuxsync" in l.text() for l in dlgs[0].findChildren(W.QLabel))
+        R["sign_in_enabled_after_client"] = go.isEnabled()
+        go.click()
     QtCore.QTimer.singleShot(2500, finish)
 
 def finish():

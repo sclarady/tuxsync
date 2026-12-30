@@ -77,7 +77,7 @@ class CliTest(unittest.TestCase):
         with tempfile.TemporaryDirectory() as home:
             bad = Path(home, "bad.json"); bad.write_text('{"web": {}}')
             r = self.run_cli(home, "setup", "--client-secret", str(bad)); self.assertNotEqual(r.returncode, 0)
-            good = Path(home, "good.json"); good.write_text('{"installed": {"client_id": "x", "client_secret": "y"}}')
+            good = Path(home, "good.json"); good.write_text('{"installed": {"client_id": "1-x.apps.googleusercontent.com", "client_secret": "y"}}')
             r = self.run_cli(home, "setup", "--client-secret", str(good), "--folder", f"{home}/GD", "--mode", "backup", "--interval", "30")
             self.assertEqual(r.returncode, 0, r.stderr)
             self.assertEqual(oct(Path(home, ".config/cleardrive/client_secret.json").stat().st_mode & 0o777), "0o600")
