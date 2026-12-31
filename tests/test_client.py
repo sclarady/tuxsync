@@ -71,5 +71,19 @@ class ClientFile(unittest.TestCase):
             self.assertIn(words, page)
 
 
+class WeeklySignIn(unittest.TestCase):
+    def test_notice_says_what_to_do(self):
+        from cleardrive.tray import signin_notice
+        self.assertIn("Click here to sign in", signin_notice({"auth_failed": True}))
+        self.assertIn("once a week", signin_notice({"auth_failed": True}))
+        self.assertIn("tick the Drive box", signin_notice({"auth_failed": True, "access_missing": True}))
+
+    def test_guide_uses_test_users_not_publish(self):
+        page = (Path(__file__).resolve().parent.parent / "website" / "google-client.html").read_text()
+        self.assertIn("Add yourself as a test user", page)
+        self.assertIn("You do not need a website", page)
+        self.assertIn("about once a week", page)
+
+
 if __name__ == "__main__":
     unittest.main()

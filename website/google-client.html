@@ -23,7 +23,7 @@ ol.steps ul{margin:.4em 0}
 
 <main class="wrap">
 <h1>Set up your Google client</h1>
-<p class="lead">TuxSync signs in to Google Drive with a free "client" that you make in your own Google account. It takes about 10 minutes, and you only do it once.</p>
+<p class="lead">TuxSync signs in to Google Drive with a free "client" that you make in your own Google account. It takes about 10 minutes, and you only do it once. You do not need a website.</p>
 
 <div class="note"><strong>Why this step?</strong> Google requires every app that offers one shared client with full Drive access to pass a paid, yearly outside security assessment, which a free, one-person project cannot afford. A client in your own Google account is for your personal use, so it needs no review and costs nothing. It also means no one else's project stands between you and your Drive.</div>
 
@@ -49,8 +49,10 @@ Open <a href="https://console.cloud.google.com/auth/overview">Google Auth Platfo
 </ul>
 Agree to the policy and click <strong>Create</strong>.</li>
 
-<li><strong>Publish it, so you stay signed in</strong>
-In Google Auth Platform, open <strong>Audience</strong> and click <strong>Publish app</strong>, then <strong>Confirm</strong>. If you skip this, Google signs you out of TuxSync every seven days. Publishing does not make anything public: the project is still only yours, and you do not need to send it for verification.</li>
+<li><strong>Add yourself as a test user</strong>
+In Google Auth Platform, open <strong>Audience</strong>. Under <strong>Test users</strong>, click <strong>Add users</strong>, type the Gmail address of the account you will sync, and click <strong>Save</strong>. Add the address of anyone else who will use this client the same way.
+<br>Your project stays in <strong>Testing</strong>, so Google asks you to sign in again about once a week. TuxSync tells you when: click the message, sign in, and syncing carries on. Nothing is lost.
+<br><em>No weekly sign-in, if you have a website:</em> Google lets you click <strong>Publish app</strong> only after the <strong>Branding</strong> page has a home page, a privacy policy link and an authorized domain that you own. Rclone's guide suggests a free GitHub Pages site for this. Most people find the weekly sign-in simpler.</li>
 
 <li><strong>Create the client and download its file</strong>
 Open <strong>Clients</strong>, click <strong>Create client</strong>, set <strong>Application type</strong> to <strong>Desktop app</strong>, name it <code>TuxSync</code> and click <strong>Create</strong>. Click <strong>Download JSON</strong>. The file is saved in your Downloads folder with a name starting <code>client_secret_</code>.</li>
@@ -65,9 +67,10 @@ Your browser opens Google's sign-in page. Because the project is yours and not r
 
 <h2>Questions</h2>
 <p><strong>Is my client file secret?</strong> Keep it to yourself, like a house key you made. It cannot open your Drive on its own: every sign-in still needs your Google password. If you ever share it by mistake, delete the client in Google Cloud under Clients and make a new one.</p>
-<p><strong>Can my family use my client file?</strong> Yes. Load the same file on their computers and they sign in with their own Google accounts. Up to 100 people can use one unreviewed client.</p>
+<p><strong>Can my family use my client file?</strong> Yes. Add each person's Gmail address as a test user (step 5), load the same file on their computers, and they sign in with their own Google accounts. Up to 100 people can use one client.</p>
 <p><strong>I have more than one computer.</strong> Copy the same client file to each one, or make one client per computer. Either works.</p>
-<p><strong>Google says "Access blocked" or "This app is blocked".</strong> Check step 5: the project must be published. If you left it in Testing, add your Gmail address under Audience, Test users.</p>
+<p><strong>Google says "TuxSync has not completed the Google verification process" or "Access blocked".</strong> The account you signed in with is not on the test-user list. Check step 5: add that exact Gmail address under Audience, Test users, then sign in again.</p>
+<p><strong>Google asks me to sign in every week.</strong> That is how Google treats projects in Testing. Click TuxSync's message, sign in, and syncing carries on. To stop it, publish the project (see step 5), which needs a website of your own.</p>
 <p><strong>TuxSync says "Drive access not given".</strong> The Drive box on Google's page in step 8 was left unticked. Click <strong>Sign in with Google</strong> again and tick it.</p>
 <p>Still stuck? Email <!--email_off--><a href="mailto:tuxsync@outlook.com">tuxsync@outlook.com</a><!--/email_off--> and say which step you are on.</p>
 </main>

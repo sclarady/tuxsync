@@ -2,14 +2,14 @@ Origin: TuxSync
 Label: TuxSync
 Suite: stable
 Codename: stable
-Date: Wed, 30 Dec 2026 18:44:19 GMT
+Date: Thu, 31 Dec 2026 01:25:21 GMT
 Architectures: all
 Components: main
 Acquire-By-Hash: no
 Description: TuxSync updates (https://tuxsync.com)
 MD5Sum:
- b8120a69c208174924de7d40ca32d189        990 main/binary-all/Packages
- d2eb295e2b3d4f8b452fa81312a0b1dd        647 main/binary-all/Packages.gz
+ 558ae66bb1a4fa83f6ff597c5b244108        990 main/binary-all/Packages
+ ac896ee4d6c681f915079622b7a8fdcd        644 main/binary-all/Packages.gz
 SHA256:
- e58db933cdea09eae7b3235af9ffcfd54e6fd73f1650dbfae763e2b56a3cc357        990 main/binary-all/Packages
- 7b7afbbf3f0f0d9332fe1782ef60196e8fc987c7a98f6e3b998b872875cb13ca        647 main/binary-all/Packages.gz
+ 7109ac38d4b2a5f7b4577050ff6e3332ec7301fb6bd774ea8b73bb28b39d3d74        990 main/binary-all/Packages
+ b6aa646e4d04a4a197b512cb86f008cbb94a8434428cb70db799af1801fd41d0        644 main/binary-all/Packages.gz

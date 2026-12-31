@@ -63,7 +63,7 @@ In the control window (and the tray menu), **Google account** shows who is signe
 ## The Google client
 Google requires a paid, yearly outside security assessment (ADA-CASA) for any app that offers one shared client with the restricted full-`drive` scope, including desktop apps with no server. TuxSync is free and made by one person, so release packages ship **without** a client: each user makes a Desktop-app client in their own Google Cloud project, which is personal use and needs no review. The steps are on https://tuxsync.com/google-client.html and in section 4 of the user guide.
 
-A private build may still bundle a client: save a Desktop-app client file as `cleardrive/client_secret.json` (see `client_secret.example.json`) before building or running `install.sh`. A user's own client (`~/.config/cleardrive/client_secret.json`) always takes priority. An unverified client works for up to 100 users and shows Google's "unverified app" warning; publish it ("In production") so sign-ins do not expire after 7 days.
+A private build may still bundle a client: save a Desktop-app client file as `cleardrive/client_secret.json` (see `client_secret.example.json`) before building or running `install.sh`. A user's own client (`~/.config/cleardrive/client_secret.json`) always takes priority. An unverified client works for up to 100 users. In Testing (each user added as a test user, no website needed) Google asks for a new sign-in about weekly; TuxSync announces it with a clickable message. Publishing ("In production") stops that, but Google now requires a home page, privacy policy and authorized domain on the Branding page first.
 
 ## Updates (for the developer)
 

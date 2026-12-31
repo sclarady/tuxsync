@@ -421,12 +421,15 @@ steps([
     f"Search for <b>Google Drive API</b> in the top bar, open it and click {ui('Enable')}.",
     f"Open <b>Google Auth Platform</b> and click {ui('Get started')}. App name <b>TuxSync</b>, your Gmail address as support and contact email, "
     f"audience <b>External</b>. Agree and click {ui('Create')}.",
-    f"Under {ui('Audience')}, click {ui('Publish app')} and confirm. This keeps you signed in; without it Google signs you out every seven days. "
-    "Nothing becomes public, and you do not need to send it for verification.",
+    f"Under {ui('Audience')}, find <b>Test users</b>, click {ui('Add users')}, type the Gmail address you will sync and click {ui('Save')}. "
+    "Add anyone else who will use this client the same way.",
     f"Under {ui('Clients')}, click {ui('Create client')}, choose <b>Desktop app</b>, name it <b>TuxSync</b>, click {ui('Create')}, then {ui('Download JSON')}.",
 ])
+callout("note", "Your project stays in <b>Testing</b>, so Google asks you to sign in again about once a week. TuxSync shows a message when it does: "
+                "click it, sign in, and syncing carries on with nothing lost. To avoid the weekly sign-in, Google lets you click <b>Publish app</b> "
+                "only once the <b>Branding</b> page has a home page, privacy policy and authorized domain of your own.")
 callout("tip", "Keep the client file to yourself. It cannot open your Drive on its own, because every sign-in still needs your Google password. "
-               "Your family can load the same file and sign in with their own accounts; up to 100 people can share one client.")
+               "Your family can use the same file: add each Gmail address as a test user, and they sign in with their own accounts. Up to 100 people can share one client.")
 H2("Signing in", "signin")
 picture("welcome.png", 3.9, "The Welcome window. Choose where your Drive files will live, then sign in.")
 steps([
@@ -945,9 +948,9 @@ qa("There is no tray icon.", [
     "Make sure your panel has a system tray. On GNOME you need a tray extension. You can still open the window with <font face='Mono' size='8.6'>tuxsync</font> and use it normally."])
 qa("The sign-in page says Google hasn't verified this app.", [
     "That is expected: the client is in your own Google project, which Google has not reviewed. Click <b>Advanced</b>, then <b>Go to TuxSync (unsafe)</b>."])
-qa("Google says access is blocked, or that the app is blocked.", [
-    "Your Google project is probably still in Testing. In Google Auth Platform, open <b>Audience</b> and click <b>Publish app</b>, "
-    "or add your Gmail address under <b>Test users</b>. Then sign in again."])
+qa("Google says TuxSync has not completed the verification process, or that access is blocked.", [
+    "The account you signed in with is not a test user of your Google project. In Google Auth Platform, open <b>Audience</b>, "
+    "add that exact Gmail address under <b>Test users</b>, and sign in again."])
 qa("The sign-in finished in the browser, but TuxSync says Drive access was not given.", [
     "Google's page has a box for access to your Google Drive. If it is left unticked, TuxSync is signed in but cannot see your files. "
     "Click <b>Sign in with Google…</b> again and tick the box before you click Continue."])
@@ -969,7 +972,8 @@ qa("The status says Offline — will retry.", [
 qa("The status says Please sign in again.", [
     "Google has asked for a new sign-in, which can happen after a password change or after you removed TuxSync's access. "
     "Click <b>Sign in with Google…</b>. Syncing resumes right away and nothing is lost. "
-    "If it happens every week, your Google project is still in Testing: publish it under <b>Audience</b> (section 4) and sign in once more."])
+    "About once a week is normal while your Google project is in Testing. Click TuxSync's message, or the button, and sign in; "
+    "nothing is lost. Publishing the project stops it, but Google requires a website of your own for that (section 4)."])
 qa("A file I added on Drive has not appeared.", [
     "Click <b>Sync now</b>. If it still does not appear, check that the mode is <b>download</b> or <b>two-way</b> (<b>backup</b> ignores Drive), "
     "that the file is in My Drive and not only under “Shared with me”, and that its name is not one of the ignored patterns in section 11."])
