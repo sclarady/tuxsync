@@ -265,6 +265,14 @@ def review_deletions(W, parent, paths, on_change=None):
     return dlg
 
 
+def signin_notice(status):
+    """The tray message when Google asks for a new sign-in. Clicking it starts the sign-in."""
+    if status.get("access_missing"):
+        return "TuxSync was not given access to your Drive. Click here to sign in again and tick the Drive box."
+    return ("Google needs you to sign in again to keep syncing. Click here to sign in. "
+            "(With a Google project in Testing, Google asks about once a week; your files are safe.)")
+
+
 def choose_client_file(W, parent, paths):
     """Ask for a Google client file and save it as the user's own client. Returns the project ID, or None."""
     start = str(Path.home() / "Downloads") if (Path.home() / "Downloads").is_dir() else str(Path.home())
@@ -413,7 +421,7 @@ def run_tray(paths, minimized=False):
     respawn = {"at": 0.0}
     ui = {"window": None}             # the control window, once built (dialogs use it as their parent)
     busy = {"switching": False}       # while an account change runs, do not restart the background sync under it
-    notified = {"signin": False, "held": 0}   # must exist before the welcome window: sign-in finishing uses it
+    notified = {"signin": False, "held": 0, "last": None}   # must exist before the welcome window: sign-in uses it
 
     def current():
         try:
@@ -1037,6 +1045,16 @@ def run_tray(paths, minimized=False):
         window.show(); window.raise_(); window.activateWindow()
     menu_action("Control window", "cloud", show_window)
     tray.activated.connect(lambda reason: show_window() if reason == W.QSystemTrayIcon.ActivationReason.Trigger else None)
+
+    def message_clicked():
+        """Clicking a tray message does what it asked: sign in again, review deletions, or open the window."""
+        last, notified["last"] = notified["last"], None
+        show_window()
+        if last == "signin" and control.read_status(paths).get("auth_failed"):
+            sign_in_again()
+        elif last == "held":
+            review()
+    tray.messageClicked.connect(message_clicked)
     window.resize(680, 820)
     if not minimized:
         window.show()
@@ -1065,6 +1083,7 @@ def run_tray(paths, minimized=False):
         update_button.setVisible(True); update_hint.setVisible(True)
         if updates.should_notify(paths, latest["version"]):
             updates.mark_notified(paths, latest["version"])
+            notified["last"] = "update"
             tray.showMessage("TuxSync", f"TuxSync {latest['version']} is available. {updates.how_to_update()}")
 
     def check_for_update():
@@ -1135,11 +1154,15 @@ def run_tray(paths, minimized=False):
             review_action.setText(f"Review pending deletions ({waiting})…")
             held_button.setText(f"Review pending deletions ({waiting})…")
             if waiting > notified["held"]:
-                tray.showMessage("TuxSync", f"{waiting} deletion(s) are waiting for your approval.")
+                notified["last"] = "held"
+                tray.showMessage("TuxSync", f"{waiting} deletion(s) are waiting for your approval. Click to review them.")
         notified["held"] = waiting
         if alive and s.get("auth_failed") and not notified["signin"]:
             notified["signin"] = True
-            tray.showMessage("TuxSync", "Please sign in to Google again to keep syncing.")
+            notified["last"] = "signin"
+            tray.showMessage("TuxSync", signin_notice(s))
+        elif not s.get("auth_failed"):
+            notified["signin"] = False             # the next time Google asks (e.g. next week), say so again
         status_action.setText(view["line"]); tray.setToolTip("TuxSync — " + view["line"])
     timer = QtCore.QTimer(); timer.timeout.connect(refresh); timer.start(1000)
     refresh()
