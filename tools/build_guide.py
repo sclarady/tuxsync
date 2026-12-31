@@ -421,7 +421,7 @@ steps([
     f"Search for <b>Google Drive API</b> in the top bar, open it and click {ui('Enable')}.",
     f"Open <b>Google Auth Platform</b> and click {ui('Get started')}. App name <b>TuxSync</b>, your Gmail address as support and contact email, "
     f"audience <b>External</b>. Agree and click {ui('Create')}.",
-    f"Under {ui('Audience')}, find <b>Test users</b>, click {ui('Add users')}, type the Gmail address you will sync and click {ui('Save')}. "
+    f"Under {ui('Audience')}, find <b>Test users</b>, click {ui('Add users')}, type the Gmail address you will sync and click {ui('Save')}, then {ui('Save')} again on the page: the first Save only adds it to the list. "
     "Add anyone else who will use this client the same way.",
     f"Under {ui('Clients')}, click {ui('Create client')}, choose <b>Desktop app</b>, name it <b>TuxSync</b>, click {ui('Create')}, then {ui('Download JSON')}.",
 ])
